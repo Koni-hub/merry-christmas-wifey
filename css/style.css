@@ -603,13 +603,7 @@ main {
       rgba(180, 65, 88, 0.2),
       transparent 64%
     ),
-    linear-gradient(
-      180deg,
-      #04121a 0%,
-      #071d27 34%,
-      #0a2930 68%,
-      #081c23 100%
-    );
+    linear-gradient(180deg, #04121a 0%, #071d27 34%, #0a2930 68%, #081c23 100%);
 }
 
 .hero__aurora {
@@ -1574,12 +1568,7 @@ main {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #fff0c6,
-    #e9b154 55%,
-    #b87b2c
-  );
+  background: radial-gradient(circle at 35% 30%, #fff0c6, #e9b154 55%, #b87b2c);
   box-shadow:
     0 4px 8px rgba(20, 8, 6, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
@@ -1739,7 +1728,11 @@ main {
       rgba(255, 255, 255, 0.85),
       transparent 30%
     ),
-    linear-gradient(160deg, rgba(255, 247, 230, 0.98), rgba(250, 232, 201, 0.96));
+    linear-gradient(
+      160deg,
+      rgba(255, 247, 230, 0.98),
+      rgba(250, 232, 201, 0.96)
+    );
   box-shadow:
     0 34px 70px -30px rgba(0, 0, 0, 0.8),
     inset 0 0 0 1px rgba(255, 255, 255, 0.7);
@@ -3392,7 +3385,12 @@ main {
 }
 
 .display em {
-  background-image: linear-gradient(100deg, #991c33 0%, #d94a59 48%, #a5223a 100%);
+  background-image: linear-gradient(
+    100deg,
+    #991c33 0%,
+    #d94a59 48%,
+    #a5223a 100%
+  );
   -webkit-background-clip: border-box;
   background-clip: border-box;
   -webkit-text-fill-color: transparent;
@@ -3524,13 +3522,7 @@ main {
       rgba(244, 197, 107, 0.22),
       transparent 62%
     ),
-    linear-gradient(
-      180deg,
-      #fffaf3 0%,
-      #fff5ea 38%,
-      #fcebe0 70%,
-      #fff7ee 100%
-    );
+    linear-gradient(180deg, #fffaf3 0%, #fff5ea 38%, #fcebe0 70%, #fff7ee 100%);
 }
 
 .hero__aurora {
@@ -3633,7 +3625,12 @@ main {
 }
 
 .hero__wifey {
-  background-image: linear-gradient(100deg, #c22d43 0%, #e05666 40%, #a51f36 100%);
+  background-image: linear-gradient(
+    100deg,
+    #c22d43 0%,
+    #e05666 40%,
+    #a51f36 100%
+  );
   -webkit-background-clip: border-box;
   background-clip: border-box;
   -webkit-text-fill-color: transparent;
@@ -3796,7 +3793,11 @@ main {
 }
 
 .present__shadow {
-  background: radial-gradient(ellipse, rgba(126, 42, 46, 0.35), transparent 70%);
+  background: radial-gradient(
+    ellipse,
+    rgba(126, 42, 46, 0.35),
+    transparent 70%
+  );
 }
 
 .gift__prompt span {

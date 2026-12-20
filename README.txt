@@ -24,6 +24,9 @@ WHAT'S INSIDE
 - A closing "Send hugs & hearts" button with a heart burst.
 - Music button at the top right: plays our Christmas song
   (assets/music.mp3).
+- Short sound effects (SFX): magic chimes for the snow globe, wrapping
+  paper and sleigh bells for the gift, a happy bell for coupons, a
+  camera shutter and page turn for photos, and a chime + kiss for hugs.
 
 THE PHOTO IN THE SNOW GLOBE
 ---------------------------
@@ -74,6 +77,38 @@ The song starts the first time you open the gift, shake the globe,
 claim a coupon, or tap the music button. Browsers block autoplay
 until you tap something, so that is normal.
 
+SOUND EFFECTS (SFX)
+-------------------
+Short sound effects play when you interact with the page. All of them
+are saved in "assets/sfx" so the site still works offline.
+
+  magic-chime.mp3    shake the snow globe
+  gift-unwrap.mp3    opening the gift (wrapping paper)
+  jingle-bells.mp3   opening the gift (sleigh bells, after the paper)
+  bell-ding.mp3      claiming a coupon
+  camera-shutter.mp3 opening a photo
+  page-turn.mp3      next / previous photo
+  soft-click.mp3     closing the gift or photo, unclaiming a coupon,
+                     and the music button
+  hug-chime.mp3      "Send hugs & hearts" button
+  kiss.mp3           "Send hugs & hearts" button (soft kiss pop)
+
+The sounds come from Mixkit (https://mixkit.co/free-sound-effects/)
+under the Mixkit Free License (https://mixkit.co/license/#sfxFree):
+free to use, no attribution needed. Do not share or sell the sound
+files by themselves. Mixkit sound names and IDs:
+  Magic wand sparkle (3062), Paper crinkle (2385), Sleigh Bells (584),
+  Happy bells notification (937), Camera shutter click (1133),
+  Select click (1109), Page turn single (1104),
+  Fairy magic sparkle (871), Little cute kiss (2192).
+
+To change a sound, replace the matching MP3 in "assets/sfx" and keep
+the same file name. To change the volume, edit the SFX list near the
+top of js/script.js.
+
+Sound effects need a click or tap first. Browsers block sound before
+the first tap or click, so that is normal.
+
 HOW TO EDIT THE WORDS
 ---------------------
 All text is plain text in index.html. Search for what you want:
@@ -95,6 +130,7 @@ FILES
     js/script.js        snow, globe, gift, coupons, lightbox, music
     assets/photos/      your photos
     assets/fonts/       local font files
+    assets/sfx/         short sound effects (Mixkit, free license)
     assets/music.mp3    Christmas instrumental
 
 TIP

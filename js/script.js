@@ -38,6 +38,71 @@ const BURST_COLORS = [
   "#fff5e0",
 ];
 
+/* ---------------- sound effects ---------------- */
+
+const SFX = {
+  globe: { src: "assets/sfx/magic-chime.mp3", volume: 0.45 },
+  unwrap: { src: "assets/sfx/gift-unwrap.mp3", volume: 0.42 },
+  jingle: { src: "assets/sfx/jingle-bells.mp3", volume: 0.38 },
+  bell: { src: "assets/sfx/bell-ding.mp3", volume: 0.4 },
+  shutter: { src: "assets/sfx/camera-shutter.mp3", volume: 0.7 },
+  page: { src: "assets/sfx/page-turn.mp3", volume: 0.45 },
+  click: { src: "assets/sfx/soft-click.mp3", volume: 0.35 },
+  hugChime: { src: "assets/sfx/hug-chime.mp3", volume: 0.45 },
+  hugKiss: { src: "assets/sfx/kiss.mp3", volume: 0.28 },
+};
+
+const sfxPools = new Map();
+const sfxLastPlayed = new Map();
+
+Object.keys(SFX).forEach((name) => {
+  const audio = new Audio(SFX[name].src);
+  audio.preload = "auto";
+  sfxPools.set(name, [audio]);
+});
+
+function playSfx(name, options = {}) {
+  const def = SFX[name];
+  if (!def) return;
+
+  const now = performance.now();
+  const cooldown = options.cooldown ?? 80;
+  if (now - (sfxLastPlayed.get(name) || 0) < cooldown) return;
+  sfxLastPlayed.set(name, now);
+
+  let pool = sfxPools.get(name);
+  if (!pool) {
+    pool = [];
+    sfxPools.set(name, pool);
+  }
+
+  let audio = pool.find((entry) => entry.paused || entry.ended);
+  if (!audio) {
+    if (pool.length >= 3) return;
+    audio = new Audio(def.src);
+    audio.preload = "auto";
+    pool.push(audio);
+  }
+
+  audio.volume = Math.max(0, Math.min(1, options.volume ?? def.volume));
+
+  try {
+    audio.currentTime = 0;
+  } catch {
+    /* ignore */
+  }
+
+  const attempt = audio.play();
+  if (attempt && typeof attempt.catch === "function") {
+    attempt.catch(() => {});
+  }
+}
+
+function playHugSfx() {
+  playSfx("hugChime");
+  window.setTimeout(() => playSfx("hugKiss", { volume: 0.28 }), 130);
+}
+
 /* ---------------- heart / snow bursts ---------------- */
 
 function burst(x, y, count, chars = HEART_CHARS, minSize = 10, maxSize = 26) {
@@ -223,6 +288,7 @@ function playMusic() {
 
 musicBtn?.addEventListener("click", () => {
   if (!music) return;
+  playSfx("click", { volume: 0.25 });
 
   if (musicOn) {
     music.pause();
@@ -281,6 +347,7 @@ if (globeSnow) {
 function shakeGlobe() {
   if (!globe) return;
 
+  playSfx("globe", { cooldown: 450 });
   playMusic();
 
   globe.classList.remove("is-shaking");
@@ -356,10 +423,21 @@ const giftExtras = $("#giftExtras");
 const giftClose = $("#giftClose");
 const heroGiftBtn = $("#heroGiftBtn");
 let giftOpen = false;
+let giftSfxTimer = 0;
+
+function playGiftOpenSfx() {
+  window.clearTimeout(giftSfxTimer);
+  playSfx("unwrap", { cooldown: 0 });
+  giftSfxTimer = window.setTimeout(
+    () => playSfx("jingle", { cooldown: 0 }),
+    340,
+  );
+}
 
 function setGift(open, celebrate = false) {
   if (!giftStage || !presentBtn || !giftNote) return;
 
+  const wasOpen = giftOpen;
   giftOpen = open;
   giftStage.classList.toggle("is-open", open);
   presentBtn.setAttribute("aria-expanded", String(open));
@@ -370,6 +448,8 @@ function setGift(open, celebrate = false) {
 
   if (open) {
     playMusic();
+
+    if (!wasOpen) playGiftOpenSfx();
 
     if (celebrate) {
       const rect = presentBtn.getBoundingClientRect();
@@ -382,6 +462,9 @@ function setGift(open, celebrate = false) {
         30,
       );
     }
+  } else if (wasOpen) {
+    window.clearTimeout(giftSfxTimer);
+    playSfx("click");
   }
 }
 
@@ -436,6 +519,7 @@ $$(".coupon").forEach((coupon) => {
     if (heart) heart.textContent = on ? "♥" : "♡";
 
     if (on) {
+      playSfx("bell");
       playMusic();
 
       const rect = coupon.getBoundingClientRect();
@@ -449,6 +533,8 @@ $$(".coupon").forEach((coupon) => {
           : rect.top + rect.height / 2;
 
       burst(x, y, 18, HEART_CHARS, 10, 24);
+    } else {
+      playSfx("click");
     }
   });
 });
@@ -502,6 +588,7 @@ function showLightboxAt(index) {
 function openLightbox(index) {
   if (!lightbox) return;
 
+  playSfx("shutter");
   window.clearTimeout(lbCloseTimer);
   lbLastFocus = document.activeElement;
   showLightboxAt(index);
@@ -515,6 +602,7 @@ function openLightbox(index) {
 function closeLightbox() {
   if (!lightbox || lightbox.hidden) return;
 
+  playSfx("click");
   lightbox.classList.remove("is-open");
   document.body.classList.remove("is-locked");
 
@@ -535,9 +623,14 @@ galleryItems.forEach((item, index) => {
   item.btn.addEventListener("click", () => openLightbox(index));
 });
 
+function stepLightbox(delta) {
+  showLightboxAt(lbIndex + delta);
+  playSfx("page", { cooldown: 110 });
+}
+
 lightboxClose?.addEventListener("click", closeLightbox);
-lightboxPrev?.addEventListener("click", () => showLightboxAt(lbIndex - 1));
-lightboxNext?.addEventListener("click", () => showLightboxAt(lbIndex + 1));
+lightboxPrev?.addEventListener("click", () => stepLightbox(-1));
+lightboxNext?.addEventListener("click", () => stepLightbox(1));
 
 lightbox?.addEventListener("click", (event) => {
   if (event.target === lightbox) closeLightbox();
@@ -547,8 +640,8 @@ document.addEventListener("keydown", (event) => {
   if (!lightbox || lightbox.hidden) return;
 
   if (event.key === "Escape") closeLightbox();
-  else if (event.key === "ArrowLeft") showLightboxAt(lbIndex - 1);
-  else if (event.key === "ArrowRight") showLightboxAt(lbIndex + 1);
+  else if (event.key === "ArrowLeft") stepLightbox(-1);
+  else if (event.key === "ArrowRight") stepLightbox(1);
 });
 
 /* ============================================================
@@ -559,6 +652,7 @@ const hugBtn = $("#hugBtn");
 let hugTimer = 0;
 
 hugBtn?.addEventListener("click", () => {
+  playHugSfx();
   const rect = hugBtn.getBoundingClientRect();
   const label = hugBtn.querySelector("span");
 
